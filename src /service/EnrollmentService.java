@@ -1,3 +1,4 @@
+// TO EDIT PA
 package service;
 
 import engine.StatisticsCollector;
@@ -8,14 +9,11 @@ import java.util.Optional;
 
 /** Runs the whole enrollment transaction for one student by coordinating other services. */
 public class EnrollmentService {
-    private final CurriculumService curriculum;
     private final RequirementChecker requirementChecker;
     private final SectionAllocation sectionAllocation;
     private final StatisticsCollector stats;
 
-    public EnrollmentService(CurriculumService curriculum, RequirementChecker requirementChecker,
-                             SectionAllocation sectionAllocation, StatisticsCollector stats) {
-        this.curriculum = curriculum;
+    public EnrollmentService(RequirementChecker requirementChecker, SectionAllocation sectionAllocation, StatisticsCollector stats) {
         this.requirementChecker = requirementChecker;
         this.sectionAllocation = sectionAllocation;
         this.stats = stats;
