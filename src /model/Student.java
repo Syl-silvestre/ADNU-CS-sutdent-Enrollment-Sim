@@ -4,18 +4,36 @@ public abstract class Student {
 
     private String studentId;
     private String fullName;
-    private AcademicRecord academicRecord;
+    private StudentType studentType;
+    private AcademicStatus academicStatus;
 
-    public Student(String studentId,
-                   String fullName,
-                   AcademicRecord academicRecord) {
+    public Student(
+            String studentId,
+            String fullName,
+            StudentType studentType,
+            AcademicStatus academicStatus) {
+
+        if (studentId == null || studentId.isBlank()) {
+            throw new IllegalArgumentException("Student ID cannot be empty.");
+        }
+
+        if (fullName == null || fullName.isBlank()) {
+            throw new IllegalArgumentException("Student name cannot be empty.");
+        }
+
+        if (studentType == null) {
+            throw new IllegalArgumentException("Student type cannot be null.");
+        }
+
+        if (academicStatus == null) {
+            throw new IllegalArgumentException("Academic status cannot be null.");
+        }
 
         this.studentId = studentId;
         this.fullName = fullName;
-        this.academicRecord = academicRecord;
+        this.studentType = studentType;
+        this.academicStatus = academicStatus;
     }
-
-    public abstract String getStudentType();
 
     public String getStudentId() {
         return studentId;
@@ -25,7 +43,35 @@ public abstract class Student {
         return fullName;
     }
 
-    public AcademicRecord getAcademicRecord() {
-        return academicRecord;
+    public StudentType getStudentType() {
+        return studentType;
+    }
+
+    public AcademicStatus getAcademicStatus() {
+        return academicStatus;
+    }
+
+    public void setAcademicStatus(AcademicStatus academicStatus) {
+        if (academicStatus == null) {
+            throw new IllegalArgumentException(
+                "Academic status cannot be null."
+            );
+        }
+
+        this.academicStatus = academicStatus;
+    }
+
+    public boolean isEligibleForEnrollment() {
+        return academicStatus == AcademicStatus.ELIGIBLE;
+    }
+
+    public abstract String getStudentClassification();
+
+    @Override
+    public String toString() {
+        return "Student ID: " + studentId
+                + "\nName: " + fullName
+                + "\nClassification: " + studentType
+                + "\nAcademic Status: " + academicStatus;
     }
 }
