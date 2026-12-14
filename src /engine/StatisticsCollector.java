@@ -1,6 +1,7 @@
 package engine;
 
 import config.SimulationConfig;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,6 +21,11 @@ public final class StatisticsCollector {
 
     private long totalWaitingMinutes;
     private long studentsWithWaitingTimes;
+
+    // Simulation time tracking
+    private LocalTime simulationStartTime;
+    private LocalTime scheduledClosingTime;
+    private LocalTime actualFinishTime;
 
     private final Map<Integer, Long> windowBusyMinutes =
             new HashMap<>();
@@ -44,6 +50,34 @@ public final class StatisticsCollector {
         this.totalMissingRequirementsStudents =
                 totalMissingRequirementsStudents;
     }
+
+    // TIME TRACKING
+
+    public void setSimulationStartTime(LocalTime time) {
+        this.simulationStartTime = time;
+    }
+
+    public void setScheduledClosingTime(LocalTime time) {
+        this.scheduledClosingTime = time;
+    }
+
+    public void setActualFinishTime(LocalTime time) {
+        this.actualFinishTime = time;
+    }
+
+    public LocalTime getSimulationStartTime() {
+        return simulationStartTime;
+    }
+
+    public LocalTime getScheduledClosingTime() {
+        return scheduledClosingTime;
+    }
+
+    public LocalTime getActualFinishTime() {
+        return actualFinishTime;
+    }
+
+    // STUDENT STATISTICS
 
     public void recordStudentArrival() {
         arrivedStudents = Math.incrementExact(arrivedStudents);
@@ -139,6 +173,8 @@ public final class StatisticsCollector {
 
         notArrivedStudents = count;
     }
+
+    // GETTERS
 
     public long getTotalStudents() {
         return totalStudents;

@@ -4,7 +4,6 @@ import config.SimulationConfig;
 import engine.events.EnrollmentCompletionEvent;
 import engine.events.OfficeResumeEvent;
 import engine.events.StudentArrivalEvent;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -13,13 +12,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import model.AcademicStatus;
 import model.EnrollmentRecord;
 import model.ServiceWindow;
 import model.Student;
 import model.Ticket;
-
 import service.EnrollmentService;
 import service.TicketMachine;
 import service.TicketQueue;
@@ -72,16 +69,26 @@ public final class Simulation {
 
         int actualMissingRequirements = 0;
 
-for (Student student : students) {
-    if (student.getAcademicStatus() == AcademicStatus.CONDITIONAL) {
-        actualMissingRequirements++;
-    }
-}
+        for (Student student : students) {
+            if (student.getAcademicStatus()
+                    == AcademicStatus.CONDITIONAL) {
 
-StatisticsCollector statistics =
-        new StatisticsCollector(
-                students.size(),
-                actualMissingRequirements);
+                actualMissingRequirements++;
+            }
+        }
+
+        StatisticsCollector statistics =
+                new StatisticsCollector(
+                        students.size(),
+                        actualMissingRequirements);
+
+        // INITIALIZE SIMULATION TIMES
+        statistics.setSimulationStartTime(
+                config.getStartTime());
+
+        statistics.setScheduledClosingTime(
+                config.getStartTime().plusMinutes(
+                        SimulationConfig.CLOSING_MINUTE));
 
         TicketMachine ticketMachine = new TicketMachine();
 
@@ -121,10 +128,6 @@ StatisticsCollector statistics =
          *
          * Arrival intervals use operating minutes.
          * The lunch hour is excluded.
-         *
-         * Example with interval 1:
-         * 8:00, 8:01, ... 11:59,
-         * 1:00, 1:01, ... 4:29.
          */
 
         for (int i = 0; i < students.size(); i++) {
@@ -156,7 +159,7 @@ StatisticsCollector statistics =
                             students.get(i)));
         }
 
-        // Main simulation event loop.
+        // MAIN SIMULATION EVENT LOOP
         while (!events.isEmpty()) {
 
             SimulationEvent event = events.poll();
@@ -197,7 +200,6 @@ StatisticsCollector statistics =
                         ticket.getFormattedTicketNumber(),
                         student.getFullName(),
                         ticketQueue.size());
-
             }
 
             // ENROLLMENT COMPLETION
@@ -301,6 +303,10 @@ StatisticsCollector statistics =
 
         statistics.setNotArrivedStudents(
                 students.size() - statistics.getArrivedStudents());
+
+        // SAVE ACTUAL SIMULATION FINISH TIME
+        statistics.setActualFinishTime(
+                clock.getCurrentTime());
 
         return statistics;
     }

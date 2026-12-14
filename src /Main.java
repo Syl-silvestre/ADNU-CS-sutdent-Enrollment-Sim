@@ -1,4 +1,3 @@
-
 import config.SimulationConfig;
 import engine.Simulation;
 import engine.StatisticsCollector;
@@ -61,20 +60,39 @@ public class Main {
         }
 
         System.out.println("\n================ FINAL REPORT ================");
-        System.out.println("Total students: "
-                + statistics.getTotalStudents());
-        System.out.println("Generated with missing requirements: "
-                + statistics.getTotalMissingRequirementsStudents());
-        System.out.println("Successfully enrolled: "
-                + statistics.getSuccessfulEnrollments());
-        System.out.println("Incomplete: "
-                + statistics.getIncompleteEnrollments());
-        System.out.println("Academically unsuccessful: "
-                + statistics.getAcademicallyUnsuccessfulEnrollments());
-        System.out.println("Unserved: "
-                + statistics.getUnservedStudents());
-        System.out.println("Not arrived: "
-                + statistics.getNotArrivedStudents());
-        System.out.println("================================================");
+
+System.out.println("Simulation Start: "
+        + statistics.getSimulationStartTime());
+
+System.out.println("Scheduled Closing: "
+        + statistics.getScheduledClosingTime());
+
+System.out.println("Actual Simulation Finish: "
+        + statistics.getActualFinishTime());
+
+System.out.println("-----------------------------------------------");
+
+System.out.println("Total students: "
+        + statistics.getTotalStudents());
+
+System.out.println("Generated with missing requirements: "
+        + statistics.getTotalMissingRequirementsStudents());
+
+System.out.println("Successfully enrolled: "
+        + statistics.getSuccessfulEnrollments());
+
+System.out.println("Incomplete: "
+        + statistics.getIncompleteEnrollments());
+
+System.out.println("Academically unsuccessful: "
+        + statistics.getAcademicallyUnsuccessfulEnrollments());
+
+System.out.println("Unserved: "
+        + statistics.getUnservedStudents());
+
+System.out.println("Not arrived: "
+        + statistics.getNotArrivedStudents());
+
+System.out.println("================================================");
     }
 }

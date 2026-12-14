@@ -1,4 +1,3 @@
-
 package engine.events;
 
 import engine.SimulationEvent;
