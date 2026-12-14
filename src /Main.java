@@ -1,188 +1,88 @@
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.LocalTime;
 import java.util.List;
 import model.*;
-import service.TicketMachine;
 import utils.StudentGenerator;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("====================================");
-        System.out.println("   ADNU CCS ENROLLMENT SIMULATOR");
-        System.out.println("           MODEL TEST");
-        System.out.println("====================================");
+        System.out.println("==================================");
+        System.out.println(" ADNU CS ENROLLMENT SIMULATION");
+        System.out.println("==================================\n");
 
-
-        // 1. STUDENT GENERATOR
-        System.out.println("\n1. TESTING STUDENT GENERATOR");
-
+        // 1. Generate sample students
         StudentGenerator generator = new StudentGenerator(12345);
 
         List<Student> students = generator.generateStudents(
-                10, 30, 40, 20, 10, 20
+                10,     // Total students
+                30,     // New students %
+                40,     // Regular students %
+                20,     // Irregular students %
+                10,     // Transferee students %
+                20      // Missing requirements %
         );
 
-        for (Student student : students) {
-            System.out.println(student);
-            System.out.println("----------------------------");
-        }
-
+        System.out.println("STUDENT GENERATION");
+        System.out.println("------------------");
         System.out.println("Total students generated: " + students.size());
 
-
-        // 2. ACADEMIC STATUS
-        System.out.println("\n2. TESTING ACADEMIC STATUS");
-
         for (Student student : students) {
-            System.out.println(
-                    student.getStudentId()
-                    + " | " + student.getAcademicStatus()
-                    + " | Eligible: "
-                    + student.isEligibleForEnrollment()
-            );
+            System.out.println("\n" + student);
         }
 
+        // 2. Issue a ticket to the first student
+        Student firstStudent = students.get(0);
 
-        // 3. TICKET MACHINE
-        System.out.println("\n3. TESTING TICKET MACHINE");
-
-        TicketMachine ticketMachine = new TicketMachine();
-
-        List<Ticket> tickets = new ArrayList<>();
-
-        for (int i = 0; i < 4; i++) {
-            Ticket ticket = ticketMachine.issueTicket(students.get(i));
-            tickets.add(ticket);
-
-            System.out.println(ticket);
-        }
-
-        System.out.println("Next ticket number: "
-                + ticketMachine.getNextTicketNumber());
-
-
-        // 4. SUBJECT AND SECTION
-        System.out.println("\n4. TESTING SUBJECT AND SECTION");
-
-        Subject subject1 = new Subject(
-                "CSDC200",
-                "Human Computer Interaction",
-                3
+        Ticket ticket = new Ticket(
+                1,
+                firstStudent,
+                LocalTime.of(8, 0)
         );
 
-        Subject subject2 = new Subject(
-                "CSDC201",
-                "Data Structures and Algorithms",
-                3
-        );
+        System.out.println("\n\nTICKET ISSUANCE");
+        System.out.println("---------------");
+        System.out.println(ticket);
 
-        Section section1 = new Section(
-                "BSCS-1A",
-                subject1.getSubjectCode(),
-                40
-        );
+        // 3. Assign the ticket to Window 1
+        ServiceWindow window1 = new ServiceWindow(1);
 
-        System.out.println(subject1);
-        System.out.println(subject2);
+        System.out.println("\n\nSERVICE WINDOW");
+        System.out.println("--------------");
 
-        System.out.println("Before enrollment: " + section1);
+        if (window1.startService(ticket)) {
+            System.out.println("Ticket successfully assigned!");
+            System.out.println(window1);
 
-        section1.enrollStudent();
-
-        System.out.println("After enrollment: " + section1);
-        System.out.println("Available slots: "
-                + section1.getAvailableSlots());
-
-
-        // 5. TEST ALL FOUR SERVICE WINDOWS
-        System.out.println("\n5. TESTING FOUR SERVICE WINDOWS");
-
-        ServiceWindow[] windows = {
-                new ServiceWindow(1),
-                new ServiceWindow(2),
-                new ServiceWindow(3),
-                new ServiceWindow(4)
-        };
-
-        // Check initial availability
-        for (ServiceWindow window : windows) {
             System.out.println(
-                    "Window " + window.getWindowNumber()
-                    + " available: " + window.isAvailable()
+                    "Currently serving: "
+                    + window1.getCurrentStudent().getFullName()
             );
         }
 
-        // Assign one ticket to each window
-        for (int i = 0; i < windows.length; i++) {
+        // 4. Complete service
+        window1.completeService();
 
-            boolean started = windows[i].startService(tickets.get(i));
+        System.out.println("\nAfter completing service:");
+        System.out.println(window1);
 
-            System.out.println(
-                    "Window " + windows[i].getWindowNumber()
-                    + " assigned: " + started
-            );
-        }
-
-        // Display students being served
-        for (ServiceWindow window : windows) {
-            System.out.println(
-                    "Window " + window.getWindowNumber()
-                    + " serving: "
-                    + window.getCurrentStudent().getFullName()
-            );
-        }
-
-        // Complete all services
-        for (ServiceWindow window : windows) {
-            window.completeService();
-
-            System.out.println(
-                    "Window " + window.getWindowNumber()
-                    + " available after completion: "
-                    + window.isAvailable()
-            );
-        }
-
-
-        // 6. COMPLETED ENROLLMENT RECORD
-        System.out.println("\n6. TESTING COMPLETED ENROLLMENT");
-
-        List<Section> enrolledSections = new ArrayList<>();
-        enrolledSections.add(section1);
-
-        EnrollmentRecord record1 = new EnrollmentRecord(
+        // 5. Create an enrollment record
+        EnrollmentRecord record = new EnrollmentRecord(
                 "ER-0001",
-                students.get(0),
-                enrolledSections,
+                firstStudent,
                 EnrollmentRecord.EnrollmentStatus.COMPLETED,
                 "Successfully enrolled.",
                 LocalDateTime.now()
         );
 
-        System.out.println(record1);
+        System.out.println("\n\nENROLLMENT RECORD");
+        System.out.println("-----------------");
+        System.out.println(record);
 
-
-        // 7. INCOMPLETE ENROLLMENT RECORD
-        System.out.println("\n7. TESTING INCOMPLETE ENROLLMENT");
-
-        EnrollmentRecord record2 = new EnrollmentRecord(
-                "ER-0002",
-                students.get(1),
-                new ArrayList<>(),
-                EnrollmentRecord.EnrollmentStatus.INCOMPLETE,
-                "Missing enrollment requirements.",
-                LocalDateTime.now()
-        );
-
-        System.out.println(record2);
-
-
-        // 8. FINISHED
-        System.out.println("\n====================================");
-        System.out.println("       ALL MODEL TESTS COMPLETED");
-        System.out.println("====================================");
+        // 6. End test
+        System.out.println("\n==================================");
+        System.out.println("       TEST COMPLETED");
+        System.out.println("==================================");
     }
 }
