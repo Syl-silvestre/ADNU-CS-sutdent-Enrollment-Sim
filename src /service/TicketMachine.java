@@ -1,9 +1,8 @@
-
 package service;
 
+import java.time.LocalTime;
 import model.Student;
 import model.Ticket;
-import java.time.LocalTime;
 
 public class TicketMachine {
 
