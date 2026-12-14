@@ -1,53 +1,72 @@
-package strategy;
+package service;
 
-import model.Ticket;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Queue;
 
-public class FCFSQueueStrategy implements QueueStrategy {
+import model.ServiceWindow;
+import model.Ticket;
 
-    private final Queue<Ticket> queue;
+public final class WindowDispatcher {
 
-    public FCFSQueueStrategy() {
-        queue = new ArrayDeque<>();
-    }
+    private final List<ServiceWindow> windows;
+    private final TicketQueue ticketQueue;
 
-    @Override
-    public void add(Ticket ticket) {
-        if (ticket == null) {
+    public WindowDispatcher(
+            List<ServiceWindow> windows,
+            TicketQueue ticketQueue) {
+
+        if (windows == null || ticketQueue == null) {
             throw new IllegalArgumentException(
-                    "Ticket cannot be null."
-            );
+                    "Windows and ticket queue are required.");
         }
 
-        queue.offer(ticket);
-    }
-
-    @Override
-    public Ticket next() {
-        return queue.poll();
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return queue.isEmpty();
-    }
-
-    @Override
-    public int size() {
-        return queue.size();
-    }
-
-    @Override
-    public List<Ticket> drain() {
-        List<Ticket> remaining = new ArrayList<>();
-
-        while (!queue.isEmpty()) {
-            remaining.add(queue.poll());
+        if (windows.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one service window is required.");
         }
 
-        return remaining;
+        for (ServiceWindow window : windows) {
+            if (window == null) {
+                throw new IllegalArgumentException(
+                        "Windows cannot contain null.");
+            }
+        }
+
+        this.windows = Collections.unmodifiableList(
+                new ArrayList<>(windows));
+
+        this.ticketQueue = ticketQueue;
+    }
+
+    public Ticket dispatchNextTicket(ServiceWindow window) {
+
+        if (window == null || !windows.contains(window)) {
+            throw new IllegalArgumentException(
+                    "Window must belong to this dispatcher.");
+        }
+
+        if (!window.isAvailable() || ticketQueue.isEmpty()) {
+            return null;
+        }
+
+        Ticket ticket = ticketQueue.dequeue();
+
+        if (ticket == null) {
+            return null;
+        }
+
+        if (!window.startService(ticket)) {
+            ticketQueue.enqueue(ticket);
+
+            throw new IllegalStateException(
+                    "An available window could not start service.");
+        }
+
+        return ticket;
+    }
+
+    public List<ServiceWindow> getWindows() {
+        return windows;
     }
 }

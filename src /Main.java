@@ -1,92 +1,80 @@
+
+import config.SimulationConfig;
+import engine.Simulation;
+import engine.StatisticsCollector;
 import java.util.List;
-import model.*;
-import service.EnrollmentService;
-import service.TicketMachine;
+import model.EnrollmentRecord;
+import model.Student;
+import model.Ticket;
+import ui.SimulationInput;
 import utils.StudentGenerator;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("====================================");
-        System.out.println("   ADNU CCS ENROLLMENT SIMULATOR");
-        System.out.println("       ENROLLMENT SERVICE TEST");
-        System.out.println("====================================\n");
+        System.out.println("====================================================");
+        System.out.println("       ADNU CCS STUDENT ENROLLMENT SIMULATION");
+        System.out.println("          Ateneo de Naga University - BSCS");
+        System.out.println("====================================================");
 
-        // 1. Generate students
-        StudentGenerator generator = new StudentGenerator(12345);
+        SimulationConfig config =
+                new SimulationInput().getConfiguration();
+
+        System.out.println(
+                "\nConfigured missing requirements: "
+                + config.getMissingRequirementsPercentage()
+                + "%");
+
+        StudentGenerator generator =
+                new StudentGenerator(12345L);
 
         List<Student> students = generator.generateStudents(
-                10,     // Total students
-                30,     // New students %
-                40,     // Regular students %
-                20,     // Irregular students %
-                10,     // Transferee students %
-                20      // Missing requirements %
+                config.getTotalStudents(),
+                config.getNewStudentPercentage(),
+                config.getRegularStudentPercentage(),
+                config.getIrregularStudentPercentage(),
+                config.getTransfereeStudentPercentage(),
+                config.getMissingRequirementsPercentage()
         );
 
-        System.out.println("Students generated: " + students.size());
+        System.out.println("\nGenerated " + students.size() + " students.");
+        System.out.println("Starting simulation at 8:00 AM...");
 
-        // 2. Initialize services
-        TicketMachine ticketMachine = new TicketMachine();
-        EnrollmentService enrollmentService = new EnrollmentService();
+        Simulation simulation = new Simulation(students, config);
+        StatisticsCollector statistics = simulation.run();
 
-        // 3. Initialize counters
-        int completed = 0;
-        int incomplete = 0;
-        int unsuccessful = 0;
+        System.out.println("\nENROLLMENT RECORDS");
 
-        // 4. Process every student
-        System.out.println("\n========== ENROLLMENT RESULTS ==========\n");
-
-        for (Student student : students) {
-
-            // Issue ticket
-            Ticket ticket = ticketMachine.issueTicket(student);
-
-            System.out.println("------------------------------------");
-            System.out.println(ticket);
-
-            // Process enrollment
-            EnrollmentRecord record =
-                    enrollmentService.process(ticket);
-
-            System.out.println("\nENROLLMENT RESULT:");
+        for (EnrollmentRecord record : simulation.getEnrollmentRecords()) {
+            System.out.println("----------------------------------------");
             System.out.println(record);
+        }
 
-            // Update statistics
-            switch (record.getStatus()) {
+        if (!simulation.getUnservedTickets().isEmpty()) {
+            System.out.println("\nUNSERVED TICKETS AT CLOSING");
 
-                case COMPLETED:
-                    completed++;
-                    break;
-
-                case INCOMPLETE:
-                    incomplete++;
-                    break;
-
-                case UNSUCCESSFUL:
-                    unsuccessful++;
-                    break;
+            for (Ticket ticket : simulation.getUnservedTickets()) {
+                System.out.println("----------------------------------------");
+                System.out.println(ticket);
             }
         }
 
-        // 5. Display summary
-        System.out.println("\n====================================");
-        System.out.println("         ENROLLMENT SUMMARY");
-        System.out.println("====================================");
-
-        System.out.println("Total students: " + students.size());
-        System.out.println("Successfully enrolled: " + completed);
-        System.out.println("Missing requirements: " + incomplete);
-        System.out.println("Academically ineligible: " + unsuccessful);
-
-        System.out.println("------------------------------------");
-        System.out.println("Total processed: "
-                + (completed + incomplete + unsuccessful));
-
-        System.out.println("\n====================================");
-        System.out.println("          TEST COMPLETED");
-        System.out.println("====================================");
+        System.out.println("\n================ FINAL REPORT ================");
+        System.out.println("Total students: "
+                + statistics.getTotalStudents());
+        System.out.println("Generated with missing requirements: "
+                + statistics.getTotalMissingRequirementsStudents());
+        System.out.println("Successfully enrolled: "
+                + statistics.getSuccessfulEnrollments());
+        System.out.println("Incomplete: "
+                + statistics.getIncompleteEnrollments());
+        System.out.println("Academically unsuccessful: "
+                + statistics.getAcademicallyUnsuccessfulEnrollments());
+        System.out.println("Unserved: "
+                + statistics.getUnservedStudents());
+        System.out.println("Not arrived: "
+                + statistics.getNotArrivedStudents());
+        System.out.println("================================================");
     }
 }

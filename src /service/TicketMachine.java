@@ -6,22 +6,24 @@ import model.Ticket;
 
 public class TicketMachine {
 
-    private long nextTicketNumber;
-
-    public TicketMachine() {
-        this.nextTicketNumber = 1;
-    }
+    private long nextTicketNumber = 1;
 
     public Ticket issueTicket(Student student) {
+        return issueTicket(student, LocalTime.now());
+    }
 
-        if (student == null) {
-            throw new IllegalArgumentException("Student cannot be null.");
+    public Ticket issueTicket(Student student, LocalTime issuedAt) {
+
+        if (student == null || issuedAt == null) {
+            throw new IllegalArgumentException(
+                    "Student and issue time are required."
+            );
         }
 
         Ticket ticket = new Ticket(
                 nextTicketNumber,
                 student,
-                LocalTime.now()
+                issuedAt
         );
 
         nextTicketNumber++;

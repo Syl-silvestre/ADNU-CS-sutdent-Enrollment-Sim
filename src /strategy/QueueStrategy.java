@@ -1,17 +1,9 @@
 package strategy;
 
+import java.util.Queue;
 import model.Ticket;
-import java.util.List;
 
 public interface QueueStrategy {
 
-    void add(Ticket ticket);
-
-    Ticket next();
-
-    boolean isEmpty();
-
-    int size();
-
-    List<Ticket> drain();
+    Ticket selectNext(Queue<Ticket> tickets);
 }

@@ -1,36 +1,53 @@
 package service;
 
+import java.util.ArrayDeque;
+import java.util.Queue;
 import model.Ticket;
 import strategy.FCFSQueueStrategy;
 import strategy.QueueStrategy;
 
-import java.util.List;
+public final class TicketQueue {
 
-public class TicketQueue {
-
+    private final Queue<Ticket> tickets = new ArrayDeque<>();
     private final QueueStrategy strategy;
 
     public TicketQueue() {
-        strategy = new FCFSQueueStrategy();
+        this(new FCFSQueueStrategy());
     }
 
-    public void add(Ticket ticket) {
-        strategy.add(ticket);
+    public TicketQueue(QueueStrategy strategy) {
+
+        if (strategy == null) {
+            throw new IllegalArgumentException(
+                    "Queue strategy cannot be null.");
+        }
+
+        this.strategy = strategy;
     }
 
-    public Ticket next() {
-        return strategy.next();
+    public void enqueue(Ticket ticket) {
+
+        if (ticket == null) {
+            throw new IllegalArgumentException(
+                    "Ticket cannot be null.");
+        }
+
+        tickets.add(ticket);
+    }
+
+    public Ticket dequeue() {
+        return strategy.selectNext(tickets);
+    }
+
+    public Ticket peek() {
+        return tickets.peek();
     }
 
     public boolean isEmpty() {
-        return strategy.isEmpty();
+        return tickets.isEmpty();
     }
 
     public int size() {
-        return strategy.size();
-    }
-
-    public List<Ticket> drain() {
-        return strategy.drain();
+        return tickets.size();
     }
 }

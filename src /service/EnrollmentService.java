@@ -1,28 +1,36 @@
 package service;
 
+import java.time.LocalDateTime;
+import model.EnrollmentRecord;
 import model.Student;
 import model.Ticket;
-import model.EnrollmentRecord;
-import model.AcademicStatus;
 
-import java.time.LocalDateTime;
-
-public class EnrollmentService {
+public final class EnrollmentService {
 
     private final RequirementChecker requirementChecker;
-    private int recordCounter;
+    private long nextRecordNumber = 1;
 
     public EnrollmentService() {
-        this.requirementChecker = new RequirementChecker();
-        this.recordCounter = 1;
+        this(new RequirementChecker());
     }
 
-    public EnrollmentRecord process(Ticket ticket) {
+    public EnrollmentService(RequirementChecker requirementChecker) {
 
-        if (ticket == null) {
+        if (requirementChecker == null) {
             throw new IllegalArgumentException(
-                    "Ticket cannot be null."
-            );
+                    "Requirement checker cannot be null.");
+        }
+
+        this.requirementChecker = requirementChecker;
+    }
+
+    public EnrollmentRecord process(
+            Ticket ticket,
+            LocalDateTime processedAt) {
+
+        if (ticket == null || processedAt == null) {
+            throw new IllegalArgumentException(
+                    "Ticket and processing time are required.");
         }
 
         Student student = ticket.getStudent();
@@ -38,7 +46,7 @@ public class EnrollmentService {
         } else if (!requirementChecker.isEligibleForEnrollment(student)) {
 
             status = EnrollmentRecord.EnrollmentStatus.UNSUCCESSFUL;
-            remarks = "Student is academically ineligible.";
+            remarks = "Student is academically ineligible for enrollment.";
 
         } else {
 
@@ -48,16 +56,14 @@ public class EnrollmentService {
 
         String recordId = String.format(
                 "ER-%04d",
-                recordCounter++
-        );
+                nextRecordNumber++);
 
         return new EnrollmentRecord(
                 recordId,
                 student,
                 status,
                 remarks,
-                LocalDateTime.now()
-        );
+                processedAt);
     }
 
     public RequirementChecker getRequirementChecker() {

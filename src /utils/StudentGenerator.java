@@ -1,9 +1,9 @@
 package utils;
 
-import model.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import model.*;
 
 public class StudentGenerator {
 
@@ -26,12 +26,14 @@ public class StudentGenerator {
                 + irregularPercentage + transfereePercentage;
 
         if (totalStudents < 0
+                || !Double.isFinite(totalPercentage)
                 || Math.abs(totalPercentage - 100.0) > 0.0001
+                || !Double.isFinite(missingRequirementsPercentage)
                 || missingRequirementsPercentage < 0
                 || missingRequirementsPercentage > 100) {
+
             throw new IllegalArgumentException(
-                    "Invalid student generation settings."
-            );
+                    "Invalid student generation settings.");
         }
 
         List<Student> students = new ArrayList<>();
@@ -68,29 +70,24 @@ public class StudentGenerator {
 
             switch (type) {
                 case NEW:
-                    student = new NewStudent(
-                            studentId, name, status);
+                    student = new NewStudent(studentId, name, status);
                     break;
 
                 case REGULAR:
-                    student = new RegularStudent(
-                            studentId, name, status);
+                    student = new RegularStudent(studentId, name, status);
                     break;
 
                 case IRREGULAR:
-                    student = new IrregularStudent(
-                            studentId, name, status);
+                    student = new IrregularStudent(studentId, name, status);
                     break;
 
                 case TRANSFEREE:
-                    student = new TransfereeStudent(
-                            studentId, name, status);
+                    student = new TransfereeStudent(studentId, name, status);
                     break;
 
                 default:
                     throw new IllegalStateException(
-                            "Unknown student type."
-                    );
+                            "Unknown student type.");
             }
 
             students.add(student);

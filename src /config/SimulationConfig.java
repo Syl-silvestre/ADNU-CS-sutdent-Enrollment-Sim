@@ -1,245 +1,95 @@
 package config;
 
-import java.time.Duration;
 import java.time.LocalTime;
 
-public class SimulationConfig {
+public final class SimulationConfig {
 
-    // Student settings
-    private int totalStudents;
-    private int studentsWithMissingRequirements;
+    public static final LocalTime START_TIME = LocalTime.of(8, 0);
+    public static final LocalTime LUNCH_START = LocalTime.NOON;
+    public static final LocalTime LUNCH_END = LocalTime.of(13, 0);
+    public static final LocalTime CLOSING_TIME = LocalTime.of(16, 30);
 
-    // Student classification percentages
-    private double newStudentPercentage;
-    private double regularStudentPercentage;
-    private double irregularStudentPercentage;
-    private double transfereeStudentPercentage;
+    public static final long SERVICE_DURATION_MINUTES = 5;
 
-    // Service windows
-    private int numberOfWindows;
+    // Minutes measured from 8:00 AM.
+    public static final long MORNING_END_MINUTE = 240;
+    public static final long AFTERNOON_START_MINUTE = 300;
+    public static final long CLOSING_MINUTE = 510;
+    public static final long TOTAL_OPERATING_MINUTES = 450;
 
-    // Simulation timing
-    private long arrivalIntervalMinutes;
-    private long serviceDurationMinutes;
+    private final int totalStudents;
+    private final double newStudentPercentage;
+    private final double regularStudentPercentage;
+    private final double irregularStudentPercentage;
+    private final double transfereeStudentPercentage;
+    private final double missingRequirementsPercentage;
+    private final int windowCount;
+    private final long arrivalIntervalMinutes;
 
-    // Operating hours
-    private LocalTime morningStart;
-    private LocalTime morningEnd;
-    private LocalTime afternoonStart;
-    private LocalTime afternoonEnd;
-
-    // Random seed
-    private long randomSeed;
-
-    // Default constructor
-    public SimulationConfig() {
-        this(
-            100,
-            20,
-            30.0,
-            40.0,
-            20.0,
-            10.0,
-            4,
-            5,
-            15,
-            LocalTime.of(8, 0),
-            LocalTime.of(12, 0),
-            LocalTime.of(13, 0),
-            LocalTime.of(16, 30),
-            12345L
-        );
-    }
-
-    // Parameterized constructor
     public SimulationConfig(
             int totalStudents,
-            int studentsWithMissingRequirements,
             double newStudentPercentage,
             double regularStudentPercentage,
             double irregularStudentPercentage,
             double transfereeStudentPercentage,
-            int numberOfWindows,
-            long arrivalIntervalMinutes,
-            long serviceDurationMinutes,
-            LocalTime morningStart,
-            LocalTime morningEnd,
-            LocalTime afternoonStart,
-            LocalTime afternoonEnd,
-            long randomSeed) {
+            double missingRequirementsPercentage,
+            int windowCount,
+            long arrivalIntervalMinutes) {
 
-        validateStudentCounts(
-            totalStudents,
-            studentsWithMissingRequirements
-        );
+        double typeTotal =
+                newStudentPercentage
+                + regularStudentPercentage
+                + irregularStudentPercentage
+                + transfereeStudentPercentage;
 
-        validatePercentages(
-            newStudentPercentage,
-            regularStudentPercentage,
-            irregularStudentPercentage,
-            transfereeStudentPercentage
-        );
+        if (totalStudents < 0) {
+            throw new IllegalArgumentException(
+                    "Total students cannot be negative.");
+        }
 
-        validateWindowCount(numberOfWindows);
+        if (!isPercentage(newStudentPercentage)
+                || !isPercentage(regularStudentPercentage)
+                || !isPercentage(irregularStudentPercentage)
+                || !isPercentage(transfereeStudentPercentage)
+                || Math.abs(typeTotal - 100.0) > 0.0001) {
 
-        validateTiming(
-            arrivalIntervalMinutes,
-            serviceDurationMinutes
-        );
+            throw new IllegalArgumentException(
+                    "Student type percentages must be between 0 and 100 and total 100.");
+        }
 
-        validateOperatingHours(
-            morningStart,
-            morningEnd,
-            afternoonStart,
-            afternoonEnd
-        );
+        if (!isPercentage(missingRequirementsPercentage)) {
+            throw new IllegalArgumentException(
+                    "Missing requirements percentage must be between 0 and 100.");
+        }
+
+        if (windowCount < 1 || windowCount > 4) {
+            throw new IllegalArgumentException(
+                    "Window count must be between 1 and 4.");
+        }
+
+        if (arrivalIntervalMinutes < 1) {
+            throw new IllegalArgumentException(
+                    "Arrival interval must be at least one minute.");
+        }
 
         this.totalStudents = totalStudents;
-        this.studentsWithMissingRequirements =
-                studentsWithMissingRequirements;
-
         this.newStudentPercentage = newStudentPercentage;
         this.regularStudentPercentage = regularStudentPercentage;
         this.irregularStudentPercentage = irregularStudentPercentage;
         this.transfereeStudentPercentage = transfereeStudentPercentage;
-
-        this.numberOfWindows = numberOfWindows;
-
+        this.missingRequirementsPercentage = missingRequirementsPercentage;
+        this.windowCount = windowCount;
         this.arrivalIntervalMinutes = arrivalIntervalMinutes;
-        this.serviceDurationMinutes = serviceDurationMinutes;
-
-        this.morningStart = morningStart;
-        this.morningEnd = morningEnd;
-        this.afternoonStart = afternoonStart;
-        this.afternoonEnd = afternoonEnd;
-
-        this.randomSeed = randomSeed;
     }
 
-    // Validation methods
-    private void validateStudentCounts(int total, int missing) {
-        if (total <= 0) {
-            throw new IllegalArgumentException(
-                "Total students must be greater than zero."
-            );
-        }
-
-        if (missing < 0 || missing > total) {
-            throw new IllegalArgumentException(
-                "Missing requirements count must be between 0 and total students."
-            );
-        }
-    }
-
-    private void validatePercentages(
-            double newPercentage,
-            double regularPercentage,
-            double irregularPercentage,
-            double transfereePercentage) {
-
-        if (!validPercentage(newPercentage)
-                || !validPercentage(regularPercentage)
-                || !validPercentage(irregularPercentage)
-                || !validPercentage(transfereePercentage)) {
-
-            throw new IllegalArgumentException(
-                "Student percentages must be between 0 and 100."
-            );
-        }
-
-        double total = newPercentage
-                + regularPercentage
-                + irregularPercentage
-                + transfereePercentage;
-
-        if (Math.abs(total - 100.0) > 0.0001) {
-            throw new IllegalArgumentException(
-                "Student percentages must total 100%."
-            );
-        }
-    }
-
-    private boolean validPercentage(double value) {
+    private static boolean isPercentage(double value) {
         return Double.isFinite(value)
                 && value >= 0.0
                 && value <= 100.0;
     }
 
-    private void validateWindowCount(int count) {
-        if (count < 1 || count > 4) {
-            throw new IllegalArgumentException(
-                "Number of windows must be between 1 and 4."
-            );
-        }
-    }
-
-    private void validateTiming(long arrival, long service) {
-        if (arrival < 0) {
-            throw new IllegalArgumentException(
-                "Arrival interval cannot be negative."
-            );
-        }
-
-        if (service < 1) {
-            throw new IllegalArgumentException(
-                "Service duration must be at least one minute."
-            );
-        }
-    }
-
-    private void validateOperatingHours(
-            LocalTime morningStart,
-            LocalTime morningEnd,
-            LocalTime afternoonStart,
-            LocalTime afternoonEnd) {
-
-        if (morningStart == null || morningEnd == null
-                || afternoonStart == null || afternoonEnd == null) {
-            throw new IllegalArgumentException(
-                "Operating hours cannot be null."
-            );
-        }
-
-        if (!morningStart.isBefore(morningEnd)
-                || !afternoonStart.isBefore(afternoonEnd)) {
-            throw new IllegalArgumentException(
-                "Invalid operating hours."
-            );
-        }
-
-        if (morningEnd.isAfter(afternoonStart)) {
-            throw new IllegalArgumentException(
-                "Morning session must end before afternoon session."
-            );
-        }
-    }
-
-    // Setters
-    public void setTotalStudents(int totalStudents) {
-        validateStudentCounts(
-            totalStudents,
-            studentsWithMissingRequirements
-        );
-
-        this.totalStudents = totalStudents;
-    }
-
-    public void setStudentsWithMissingRequirements(int count) {
-        validateStudentCounts(totalStudents, count);
-        this.studentsWithMissingRequirements = count;
-    }
-
-    // Getters
     public int getTotalStudents() {
         return totalStudents;
-    }
-
-    public int getStudentsWithMissingRequirements() {
-        return studentsWithMissingRequirements;
-    }
-
-    public int getStudentsWithCompleteRequirements() {
-        return totalStudents - studentsWithMissingRequirements;
     }
 
     public double getNewStudentPercentage() {
@@ -258,72 +108,31 @@ public class SimulationConfig {
         return transfereeStudentPercentage;
     }
 
-    public int getNumberOfWindows() {
-        return numberOfWindows;
+    public double getMissingRequirementsPercentage() {
+        return missingRequirementsPercentage;
+    }
+
+    public int getWindowCount() {
+        return windowCount;
     }
 
     public long getArrivalIntervalMinutes() {
         return arrivalIntervalMinutes;
     }
 
-    public long getServiceDurationMinutes() {
-        return serviceDurationMinutes;
+    public LocalTime getStartTime() {
+        return START_TIME;
     }
 
-    public LocalTime getMorningStart() {
-        return morningStart;
+    public LocalTime getLunchStart() {
+        return LUNCH_START;
     }
 
-    public LocalTime getMorningEnd() {
-        return morningEnd;
+    public LocalTime getLunchEnd() {
+        return LUNCH_END;
     }
 
-    public LocalTime getAfternoonStart() {
-        return afternoonStart;
-    }
-
-    public LocalTime getAfternoonEnd() {
-        return afternoonEnd;
-    }
-
-    public long getRandomSeed() {
-        return randomSeed;
-    }
-
-    public long getTotalOperatingMinutes() {
-        long morning = Duration.between(
-            morningStart, morningEnd
-        ).toMinutes();
-
-        long afternoon = Duration.between(
-            afternoonStart, afternoonEnd
-        ).toMinutes();
-
-        return morning + afternoon;
-    }
-
-    @Override
-    public String toString() {
-        return "\n========== SIMULATION CONFIGURATION =========="
-                + "\nTotal Students: " + totalStudents
-                + "\nMissing Requirements: "
-                + studentsWithMissingRequirements
-                + "\nComplete Requirements: "
-                + getStudentsWithCompleteRequirements()
-                + "\nService Windows: " + numberOfWindows
-                + "\n\nStudent Distribution:"
-                + "\nNew: " + newStudentPercentage + "%"
-                + "\nRegular: " + regularStudentPercentage + "%"
-                + "\nIrregular: " + irregularStudentPercentage + "%"
-                + "\nTransferee: " + transfereeStudentPercentage + "%"
-                + "\n\nArrival Interval: "
-                + arrivalIntervalMinutes + " minutes"
-                + "\nService Duration: "
-                + serviceDurationMinutes + " minutes"
-                + "\n\nMorning: " + morningStart + " - " + morningEnd
-                + "\nAfternoon: " + afternoonStart + " - " + afternoonEnd
-                + "\nOperating Minutes: " + getTotalOperatingMinutes()
-                + "\nRandom Seed: " + randomSeed
-                + "\n==============================================";
+    public LocalTime getClosingTime() {
+        return CLOSING_TIME;
     }
 }

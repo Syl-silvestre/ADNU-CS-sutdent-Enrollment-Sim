@@ -25,14 +25,22 @@ public class EnrollmentRecord {
 
         if (recordId == null || recordId.isBlank()) {
             throw new IllegalArgumentException(
-                "Record ID cannot be empty."
-            );
+                    "Record ID cannot be empty.");
         }
 
-        if (student == null || status == null || recordedAt == null) {
+        if (student == null) {
             throw new IllegalArgumentException(
-                "Student, status, and recorded date are required."
-            );
+                    "Student cannot be null.");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException(
+                    "Enrollment status cannot be null.");
+        }
+
+        if (recordedAt == null) {
+            throw new IllegalArgumentException(
+                    "Recorded date cannot be null.");
         }
 
         this.recordId = recordId;
@@ -68,6 +76,7 @@ public class EnrollmentRecord {
 
     @Override
     public String toString() {
+
         return "Enrollment Record: " + recordId
                 + "\nStudent: " + student.getFullName()
                 + "\nStudent ID: " + student.getStudentId()
